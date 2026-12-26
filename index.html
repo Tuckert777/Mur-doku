@@ -138,6 +138,16 @@ a{color:inherit}
 .ch{fill:var(--gold);opacity:.34}.cu{fill:none;stroke:var(--gold);stroke-width:4}
 .ho{fill:var(--gold);fill-opacity:.38;stroke:var(--gold);stroke-width:2.6}.hr{fill:none;stroke:var(--red);stroke-width:4}.hx{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
 
+/* leaderboard */
+.under{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin-top:10px}.under p{margin:0;font-size:16px}
+#lbb{display:flex;align-items:center;gap:8px;border:2px solid var(--text);background:none;border-radius:6px;padding:7px 14px 7px 10px;min-height:46px;font-weight:800}
+dialog .tabs{margin-top:14px}dialog .tabs [aria-selected=true]{color:var(--panel)}
+.lb{list-style:none;margin:10px 0 0;padding:0;text-align:left}.lb li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 8px 9px 4px;border-bottom:1px solid var(--rule)}
+.lb .n{font:800 20px/1 var(--disp);text-align:center}.lb .w{overflow-wrap:anywhere;line-height:1.15}.lb small{display:block;color:var(--soft);font-size:15px}.lb .v{font-weight:800;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.lb .me{background:var(--pick)}
+.lbm{color:var(--soft)}.lbm b{color:var(--text)}#lbx h3{font-size:20px;margin-top:18px}.win #lbx{border-top:1px solid var(--rule);margin-top:14px;text-align:center}
+.ln{border:0;background:none;padding:8px 0;margin-right:18px;text-decoration:underline;text-underline-offset:3px;font-weight:800;color:var(--text)}
+#lbj{margin-top:16px;text-align:left}#lbj label{font:800 19px/1.1 var(--disp)}#lbj div{display:flex;gap:8px;margin:8px 0 6px}#lbj input{flex:1;min-width:0;border:2px solid var(--text);background:transparent;border-radius:6px;padding:10px 12px;font-size:18px}#lbj .go{border-radius:6px;padding:10px 20px;font-weight:800}#lbj .go:disabled{opacity:.6}#lbj small{display:block;color:var(--soft);font-size:15.5px}#lbj .err{margin:0 0 4px;color:var(--red);font-weight:800}#lbj .err:empty{display:none}
+
 /* dialogs */
 dialog{border:0;padding:0;background:var(--panel);color:var(--text);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border-radius:14px 14px 0 0;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(12,20,42,.6)}
@@ -173,7 +183,8 @@ textarea{width:100%;border:2px solid var(--text);border-radius:6px;background:tr
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="fx"></defs></svg>
 <main id="home" hidden>
-  <header class="mast"><div><h1>Nobody Move</h1><p id="tally"></p><p id="ver">Version 1B</p></div><button class="sq" id="hm" aria-label="Menu"></button></header>
+  <header class="mast"><div><h1>Nobody Move</h1><p id="tally"></p></div><button class="sq" id="hm" aria-label="Menu"></button></header>
+  <div class="under"><button id="lbb" hidden></button><p id="ver">Version 1C</p></div>
   <p id="tip" hidden>On an iPhone or iPad? Add this page to your Home Screen before you start. Safari can erase progress for sites you haven't opened in a week.</p>
   <div id="resume"></div>
   <div class="tabs" id="tabs" role="tablist" aria-label="Difficulty"></div>
@@ -394,6 +405,10 @@ textarea{width:100%;border:2px solid var(--text);border-radius:6px;background:tr
 {"t":13,"l":3,"h":3,"r":10,"c":10,"m":"aaa...bbbbaaa...bbbbaaaccdddddeeeccdddddeeeccdddddfffccdddddfffccggghhiiiccggghhiii...gghhiii...gghh","n":"X-Ray Room|@~Reception|Corridor|Morgue|Pharmacy|Cafeteria|Lab|Waiting Room|Supply Room","k":"desk chair cabinet bed sink stretcher locker plant tv crate console vending","i":"0116511175211963217601108312064111852158611573214621125111351115611149711551118981188111693217891190211923218071182211424114021130a11015212111112211237112441174711532113421173b11624116141152","p":[4,9,34,36,42,55,57,73,99,91],"o":[6,5,8,9,10,3,2,7,0,4],"q":[[["rr",7,"r",-3]],[["oon",3]],[["in2",1,7]],[["dc",4,1],["oon",5]],[["ar",2,1]],[["dir",9,"N"]],[["dr",8,3]],[["in2",0,7]],[["on",1]]],"a":3,"y":26,"s":[162,158,208,241,227,222,46,84,80,16],"w":"1:1,50:8,75:4,91:4,99:6","x":[["Nby",10,0]]},
 {"t":15,"l":3,"h":0,"r":11,"c":10,"m":"aaaabbccccaaaabbccccddddbbeeeeddddbbeeeeffffbbggggffffbbgggg....bbgggg....bbgggg....bbhhhh....bbhhhh....bbhhhh","n":"^Rooftop|Hallway|Penthouse|@Front Desk|Laundry|Kitchen|Cocktail Bar|Lobby","k":"rug armchair suitcase bar stool pool plant lamp fountain sofa clock desk sink crate","i":"012061111821109321784117703157531101110311185611157118401224111351110521144211a52117561194811a9921a6111a87118921196611521115001243a1133b11322112311131c1126d113711138","p":[3,7,34,39,45,51,60,64,91,59],"o":[8,5,6,0,7,10,4,9,1,2],"q":[[["dr",3,-1]],[["dir",9,"W"]],[["dg",1]],[["ln",7,"r"]],[["by",2],["dr",5,-4]],[["oon",0]],[["ac",0,5]],[["ext","W","f"],["with",1]],[["rr",7,"r",2]]],"a":3,"y":24,"s":[138,236,212,92,34,15,41,33,13,14],"w":"3:1,8:1,89:2,94:8,104:4,109:4"}
 ]</script>
+<script>
+/* Leaderboard settings from the Firebase console. They identify the database and are meant to be public. */
+const LEADERBOARD = { apiKey: "AIzaSyDEDur6FV-CvG-jKW0sNaisVhkUC--87qk", databaseURL: "https://nobody-move-default-rtdb.firebaseio.com" };
+</script>
 <script>
 /* Nobody Move logic engine: shared by the case generator (Node) and the game (browser). */
 (function (root, make) {
@@ -2172,7 +2187,7 @@ const clockText = t => { t = Math.floor(t); const h = Math.floor(t / 3600), m = 
 /* ---------- saved progress (kept in this browser) ----------
    store.c[id] = {p: squares, x: ruled-out squares, n: notes, t: seconds, h: hints, d: solved, s: skipped, at: last played} */
 const KEY = 'nobody-move-v1';
-const blank = () => ({ c: {}, set: { theme: 'auto', auto: true, clash: true, clock: true }, last: 0, lv: 0, seen: 0 });
+const blank = () => ({ c: {}, set: { theme: 'auto', auto: true, clash: true, clock: true }, last: 0, lv: 0, seen: 0, f: {}, lb: null }); // f: first solve of each case, lb: leaderboard identity
 let canSave = true;
 function readStore() { const b = blank(); try { const t = JSON.parse(localStorage.getItem(KEY)); if (t && typeof t === 'object') return Object.assign(b, t, { c: t.c || {}, set: Object.assign(b.set, t.set) }); } catch (e) { /* unreadable: start fresh */ } return b; }
 let store = readStore();
@@ -2368,7 +2383,7 @@ function glossary() { // only the terms this case uses
   out.push('<b>North</b> is up. The victim counts as a person in every statement.'); return out.map(t => `<p>${t}</p>`).join('');
 }
 const UI = {
-  pause: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 6V18M15.5 6V18" stroke-width="3.6"/></svg>', play: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 5.5V18.5L18.5 12Z" fill="currentColor"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" class="ui"><path d="M7.5 4H16.5V9.5A4.5 4.5 0 0 1 7.5 9.5ZM7.5 5.6H4.2C4.2 9 5.6 10.6 8 11M16.5 5.6H19.8C19.8 9 18.4 10.6 16 11M12 14V18M8.4 20H15.6"/></svg>', pause: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 6V18M15.5 6V18" stroke-width="3.6"/></svg>', play: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 5.5V18.5L18.5 12Z" fill="currentColor"/></svg>',
   back: '<svg viewBox="0 0 24 24" class="ui"><path d="M15 5L8 12L15 19"/></svg>', dots: '<svg viewBox="0 0 24 24" class="ui"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
   place: '<svg viewBox="0 0 24 24" class="ui"><path d="M12 3.5A4.2 4.2 0 0 1 14.6 11L17.4 18H6.6L9.4 11A4.2 4.2 0 0 1 12 3.5ZM5 21H19"/></svg>', x: '<svg viewBox="0 0 24 24" class="ui"><path d="M6 6L18 18M18 6L6 18"/></svg>',
   note: '<svg viewBox="0 0 24 24" class="ui"><path d="M4.5 19.5L5.6 15L15.8 4.8C16.8 3.8 20.2 7.2 19.2 8.2L9 18.4ZM14 6.6L17.4 10"/></svg>', undo: '<svg viewBox="0 0 24 24" class="ui"><path d="M9 5L4 10L9 15M4.6 10H14.5A5 5 0 0 1 14.5 20H9"/></svg>',
@@ -2523,12 +2538,12 @@ function brokenStatements() {
 }
 function finish() {
   S.done = true; S.pos = cs.sol.slice(); hint = null; $('#hint').hidden = true;
-  save(st => { st.c[S.id] = { d: 1, t: Math.round(S.t), h: S.h, at: Date.now() }; st.last = 0; }); paint(); clockTick(); reveal(true);
+  save(st => { st.c[S.id] = { d: 1, t: Math.round(S.t), h: S.h, at: Date.now() }; if (!st.f[S.id]) st.f[S.id] = { t: Math.round(S.t), h: S.h }; st.last = 0; }); paint(); clockTick(); reveal(true);
 }
 function ending() { const v = cs.people[cs.V], m = cs.people[cs.killer]; return [`It was <b>${m.name}</b>, the ${m.role}, ${bold(Text.roomAt(cs.rooms[cs.L.room[cs.sol[cs.killer]]]))}, with ${cs.arm}.`, fillPeople(MOTIVES[cs.q.y], v, m)]; }
 function reveal(fresh) {
   const r = rec(cs.id), [a, b] = ending(), m = cs.people[cs.killer], nx = nextCase(cs.id);
-  dialog(`<div class="end" style="--c1:var(--cc1)"><div class="mug ${fresh ? 'fresh' : ''}"><span class="pic" style="background:${m.disc}">${face(m)}</span><span class="stamp">Case closed</span></div><p class="big">${a}</p><p>${b}</p><p class="score">${clockText(r.t || S.t)}, ${r.h ? `${r.h} hint${r.h > 1 ? 's' : ''}` : 'no hints'}</p></div><div class="row">${nx ? `<a class="go" href="#${nx}">Next case</a>` : ''}<button data-do="share">Share</button><button data-close>Look at the plan</button></div>`, 'win');
+  dialog(`<div class="end" style="--c1:var(--cc1)"><div class="mug ${fresh ? 'fresh' : ''}"><span class="pic" style="background:${m.disc}">${face(m)}</span><span class="stamp">Case closed</span></div><p class="big">${a}</p><p>${b}</p><p class="score">${clockText(r.t || S.t)}, ${r.h ? `${r.h} hint${r.h > 1 ? 's' : ''}` : 'no hints'}</p></div>${lbOn ? '<div id="lbx"></div>' : ''}<div class="row">${nx ? `<a class="go" href="#${nx}">Next case</a>` : ''}<button data-do="share">Share</button><button data-close>Look at the plan</button></div>`, 'win'); if (lbOn) showBoard({ id: cs.id, win: true });
 }
 function nextCase(id) { // next unsolved case of the same difficulty, then harder ones, then anything left
   const l = CASES[id - 1].l, open = i => !rec(i).d && i !== id, ids = CASES.map((_, i) => i + 1), same = ids.filter(i => CASES[i - 1].l === l); const k = same.indexOf(id), ring = same.slice(k + 1).concat(same.slice(0, k));
@@ -2547,8 +2562,8 @@ function shareCase() { const r = rec(cs.id), l = LEVELS[cs.level].toLowerCase();
 function dialog(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<div class="in">${html}</div>`; if (cs) { const k = Art.INKS[cs.th.pal]; d.style.cssText = `--cc1:${k[0]};--cc2:${k[1]};--a:${k[3]};--b:${k[4]}`; } if (!d.open) d.showModal(); d.scrollTop = 0; coverCase(); }
 const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); coverCase(); };
 let toastT; function toast(t) { const e = $('#toast'); (document.querySelector('dialog[open]') || document.body).append(e); e.textContent = t; e.style.bottom = $('#case').hidden || $('#finish').hidden ? '' : 'calc(158px + env(safe-area-inset-bottom))'; e.classList.add('up'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('up'), 3200); }
-function caseMenu() { dialog(`<h2>${cs.title}</h2><div class="menu"><button data-do="check" ${S.done ? 'disabled' : ''}>Check my work<small>Counts as a hint</small></button><button data-do="restart">Start this case over</button><button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="sharecase">Share this case</button><button data-do="random">Open a random case</button></div><div class="row"><button data-close>Close</button></div>`); }
-function homeMenu() { dialog(`<h2>Nobody Move</h2><div class="menu"><button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="backup">Back up or move progress</button><button data-do="sharegame">Share the game</button></div><div class="row"><button data-close>Close</button></div>`); }
+function caseMenu() { dialog(`<h2>${cs.title}</h2><div class="menu">${lbOn ? '<button data-do="lbcase">Fastest times</button>' : ''}<button data-do="check" ${S.done ? 'disabled' : ''}>Check my work<small>Counts as a hint</small></button><button data-do="restart">Start this case over</button><button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="sharecase">Share this case</button><button data-do="random">Open a random case</button></div><div class="row"><button data-close>Close</button></div>`); }
+function homeMenu() { dialog(`<h2>Nobody Move</h2><div class="menu">${lbOn ? '<button data-do="lb">Leaderboard</button>' : ''}<button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="backup">Back up or move progress</button><button data-do="sharegame">Share the game</button></div><div class="row"><button data-close>Close</button></div>`); }
 function settings() {
   const s = store.set, sw = (k, t, d) => `<label class="sw"><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}><span>${t}<small>${d}</small></span></label>`;
   dialog(`<h2>Settings</h2><fieldset class="seg"><legend>Colors</legend>${[['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, t]) => `<label><input type="radio" name="th" value="${v}" ${s.theme === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>${sw('auto', 'Cross out rows and columns', 'When you place someone, their row and column are marked for you.')}${sw('clash', 'Flag clashes', 'Turns two people red if they share a row or column.')}${sw('clock', 'Show the clock', 'Times are saved either way.')}<div class="row"><button data-close class="go">Done</button></div>`);
@@ -2571,10 +2586,92 @@ function howTo(first) {
 <p><b>Controls.</b> Pick a person, then tap a square. Keep your finger down and slide to adjust. <b>Rule out</b> marks squares with an X, and you can drag across several. <b>Note</b> adds the selected person's initial as a maybe. <b>Pause</b>, at the top, stops the clock and hides the case.</p><div class="row"><button data-close class="go">${first ? 'Start' : 'Got it'}</button></div>`, 'how');
 }
 function backup() {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify({ c: store.c })))); dialog(`<h2>Back up or move progress</h2><p>Progress is saved in this browser only. Copy this code to keep a backup, or paste one from another device.${appleTouch && !onHomeScreen ? ' Safari can erase progress for sites you have not opened in a week, so keep a copy or play from your Home Screen.' : ''}</p><textarea id="bk" rows="5" spellcheck="false" aria-label="Progress code">${code}</textarea><div class="row"><button data-do="bkcopy" class="go">Copy code</button><button data-do="bkload">Load the code above</button><button data-close>Close</button></div>`);
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify({ c: store.c, f: store.f, lb: store.lb })))); dialog(`<h2>Back up or move progress</h2><p>Progress is saved in this browser only. Copy this code to keep a backup, or paste one from another device.${appleTouch && !onHomeScreen ? ' Safari can erase progress for sites you have not opened in a week, so keep a copy or play from your Home Screen.' : ''}${store.lb ? ' The code includes your place on the leaderboard, so don\'t post it publicly.' : ''}</p><textarea id="bk" rows="5" spellcheck="false" aria-label="Progress code">${code}</textarea><div class="row"><button data-do="bkcopy" class="go">Copy code</button><button data-do="bkload">Load the code above</button><button data-close>Close</button></div>`);
 }
 function loadBackup() {
-  try { const t = JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim())))), ok = {}; if (!t || typeof t.c !== 'object') throw 0; for (const k in t.c) if (+k >= 1 && +k <= TOTAL && t.c[k] && typeof t.c[k] === 'object') ok[+k] = t.c[k]; let n = 0; save(st => { for (const k in ok) { const a = st.c[k], b = ok[k]; if (!a || (b.d && !a.d) || (!a.d && (b.at || 0) > (a.at || 0))) { st.c[k] = b; n++; } } }); closeDlg(); renderHome(); toast(n ? `Loaded ${n} case${n > 1 ? 's' : ''}.` : 'Nothing newer in that code.'); } catch (e) { toast('That code did not work. Paste the whole thing and try again.'); }
+  try { const t = JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim())))), ok = {}; if (!t || typeof t.c !== 'object') throw 0; for (const k in t.c) if (+k >= 1 && +k <= TOTAL && t.c[k] && typeof t.c[k] === 'object') ok[+k] = Object.assign(t.c[k], { t: Math.max(0, Math.round(+t.c[k].t || 0)), h: Math.max(0, Math.round(+t.c[k].h || 0)) }); let n = 0; save(st => { for (const k in ok) { const a = st.c[k], b = ok[k]; if (!a || (b.d && !a.d) || (!a.d && (b.at || 0) > (a.at || 0))) { st.c[k] = b; n++; } } for (const k in t.f || {}) if (+k >= 1 && +k <= TOTAL && !st.f[+k] && t.f[k]) st.f[+k] = { t: Math.round(+t.f[k].t || 0), h: Math.round(+t.f[k].h || 0) }; for (const k in ok) if (ok[k].d && !st.f[k]) st.f[k] = { t: ok[k].t, h: ok[k].h }; const l = t.lb; if (lbOn && l && !st.lb && typeof l.rt === 'string' && typeof l.uid === 'string') st.lb = { uid: l.uid, rt: l.rt, name: cleanName(l.name), sent: l.sent && typeof l.sent === 'object' ? l.sent : {}, rk: {} }; }); sendTimes(); closeDlg(); renderHome(); toast(n ? `Loaded ${n} case${n > 1 ? 's' : ''}.` : 'Nothing newer in that code.'); } catch (e) { toast('That code did not work. Paste the whole thing and try again.'); }
+}
+
+/* ---------- the leaderboard ----------
+   Names, times and standings live in a Firebase database; the rules there decide what a player may write.
+   Only the first solve of a case counts. Times wait on this device until they can be sent. */
+const lbOn = !!(LEADERBOARD.apiKey && LEADERBOARD.databaseURL), DB = (LEADERBOARD.databaseURL || '').replace(/\/+$/, ''), GOOGLE = LEADERBOARD.test || 'https://';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const cleanName = s => [...String(s || '').replace(/[<>&\u0000-\u001f\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2069]/g, '').replace(/\s+/g, ' ').trim()].reduce((a, c) => (a + c).length <= 16 ? a + c : a, '').replace(/\u200d$/, '');
+let idToken = null, lbView = null, namesAt = 0, namesMap = null, sending = null;
+async function ask(url, opt = {}) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
+  try { const r = await fetch(url, Object.assign({ signal: stop.signal, cache: 'no-store' }, opt)); const j = await r.json().catch(() => null); if (!r.ok) throw Object.assign(new Error('refused'), { status: r.status }); return j; } finally { clearTimeout(t); }
+}
+async function signIn() { // each player gets an anonymous account, so nobody can change anyone else's times
+  if (idToken && idToken.until > Date.now()) return idToken.v; const lb = store.lb;
+  if (lb && lb.rt) {
+    try { const j = await ask(`${GOOGLE}securetoken.googleapis.com/v1/token?key=${LEADERBOARD.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(lb.rt) }); idToken = { v: j.id_token, until: Date.now() + (j.expires_in - 120) * 1000 }; if (j.refresh_token && j.refresh_token !== lb.rt) save(st => { if (st.lb) st.lb.rt = j.refresh_token; }); return idToken.v; }
+    catch (e) { if (e.status !== 400) throw e; } // the account is gone: make a new one and send everything again
+  }
+  const j = await ask(`${GOOGLE}identitytoolkit.googleapis.com/v1/accounts:signUp?key=${LEADERBOARD.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+  idToken = { v: j.idToken, until: Date.now() + (j.expiresIn - 120) * 1000 }; const name = lb ? lb.name : ''; save(st => { st.lb = { uid: j.localId, rt: j.refreshToken, name, sent: {}, rk: {} }; }); if (name) await put('names/' + j.localId, name); return idToken.v;
+}
+async function put(path, v) { const t = await signIn(); return ask(`${DB}/${path}.json?auth=${t}`, { method: v === null ? 'DELETE' : 'PUT', body: v === null ? undefined : JSON.stringify(v) }); }
+const get = (path, q = '') => ask(`${DB}/${path}.json${q}`), waiting = () => Object.keys(store.f).filter(i => CASES[i - 1] && store.f[i].t >= 5 && !(store.lb && store.lb.sent[i]));
+function sendTimes() { // returns true once nothing is left to send
+  if (!lbOn || !store.lb || !store.lb.name) return Promise.resolve(false); if (sending) return sending;
+  return sending = (async () => {
+    try {
+      await signInIfNeeded();
+      for (const i of waiting()) {
+        const f = store.f[i], me = store.lb.uid;
+        try { await put(`times/${i}/${me}`, { t: f.t, h: f.h }); } catch (e) { if (e.status !== 401 && e.status !== 403) throw e; if (!await get(`times/${i}/${me}`)) continue; } // refused because it is already there
+        save(st => { st.lb.sent[i] = 1; });
+      }
+      for (let l = 0; l < 4; l++) {
+        const m = mine(l); if (!m || store.lb.rk[l] === m.k) continue;
+        try { await put(`ranks/${l}/${store.lb.uid}`, m); } catch (e) { if (e.status !== 401 && e.status !== 403) throw e; }
+        save(st => { st.lb.rk[l] = m.k; });
+      }
+      return !waiting().length;
+    } catch (e) { return false; } finally { sending = null; }
+  })();
+}
+const signInIfNeeded = () => (waiting().length || [0, 1, 2, 3].some(l => { const m = mine(l); return m && store.lb.rk[l] !== m.k; }) ? signIn() : null);
+function mine(l) { // my line in the standings: most cases first, then the lower total time (the same order as the lower average)
+  let c = 0, t = 0, h = 0; if (store.lb) for (const i in store.lb.sent) { const f = store.f[i]; if (f && CASES[i - 1] && CASES[i - 1].l === l) { c++; t += f.t; h += f.h; } } return c ? { c, t, h, k: c * 1e8 - t } : null;
+}
+async function players(fresh) { if (!namesMap || fresh || Date.now() - namesAt > 60000) { namesMap = await get('names') || {}; namesAt = Date.now(); } return namesMap; }
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), hintsText = h => h ? `${h} hint${h > 1 ? 's' : ''}` : 'no hints';
+async function readBoard(v) {
+  const t0 = Date.now(); let [raw, who] = await Promise.all([v.id ? get('times/' + v.id, '?orderBy=%22t%22&limitToFirst=100') : get('ranks/' + v.level, '?orderBy=%22k%22&limitToLast=100'), players()]);
+  if (Object.keys(raw || {}).some(u => !who[u]) && namesAt < t0) who = await players(true); // somebody joined since the names were read
+  const key = v.id ? 't' : 'k', sign = v.id ? 1 : -1, rows = Object.keys(raw || {}).filter(u => typeof who[u] === 'string' && typeof raw[u][key] === 'number').map(u => Object.assign({ u, name: who[u], me: !!store.lb && u === store.lb.uid }, raw[u])).sort((a, b) => sign * (a[key] - b[key]) || (a.name < b.name ? -1 : 1));
+  rows.forEach((r, i) => { r.n = i && rows[i - 1][key] === r[key] ? rows[i - 1].n : i + 1; }); return rows;
+}
+function rowHtml(r, v) { return `<li${r.me ? ' class="me"' : ''}><span class="n">${r.n || ''}</span><span class="w"><b>${esc(r.name)}</b>${r.me ? ' (you)' : ''}<small>${v.id ? hintsText(+r.h) : `average ${clockText(r.t / r.c)}, ${hintsText(+r.h)}`}</small></span><span class="v">${v.id ? clockText(r.t) : `${+r.c} solved`}</span></li>`; }
+function joinForm(v) {
+  const has = store.lb && store.lb.name; return `<form id="lbj"><label for="lbn">${has ? 'Your nickname' : v.win ? 'Put your time on the leaderboard' : 'Join the leaderboard'}</label><div><input id="lbn" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Nickname" value="${has ? esc(store.lb.name) : ''}"><button class="go">${has ? 'Save' : 'Join'}</button></div><p class="err" role="alert"></p><small>${has ? '' : `Everyone who plays can see your nickname, times and hint counts.${!v.win && waiting().length ? ' Cases you have already solved are added too.' : ''}`}</small>${has ? '<button type="button" class="ln" data-do="lbback">Cancel</button><button type="button" class="ln" data-do="lbleave">Take me off the leaderboard</button>' : ''}</form>`;
+}
+async function showBoard(v) {
+  const box = $('#lbx'); if (!box) return; lbView = v; const joined = store.lb && store.lb.name; if (v.edit) { box.innerHTML = joinForm(v); $('#lbn').focus(); return; }
+  if (v.win && !joined) { box.innerHTML = joinForm(v); return; }
+  if (!box.innerHTML || !v.win) box.innerHTML = '<p class="lbm">Loading times…</p>'; const live = () => lbView === v && box.isConnected; let sent = true, rows;
+  try { sent = joined ? await sendTimes() : true; rows = await readBoard(v); } catch (e) { rows = null; } if (!live()) return;
+  const wait = joined ? waiting().length : 0, late = wait ? `<p class="lbm">${wait === 1 ? 'One time is' : wait + ' times are'} waiting on this device and will be sent when the leaderboard can be reached.</p>` : '';
+  if (!rows) { box.innerHTML = `<p class="lbm">The leaderboard can't be reached right now. Check your connection and open it again.</p>${late}`; return; }
+  const cap_ = v.win ? 3 : 50, me = rows.find(r => r.me); let list = rows.slice(0, cap_).map(r => rowHtml(r, v)).join(''); if (me && rows.indexOf(me) >= cap_) list += rowHtml(me, v);
+  if (!me && joined) { const m = v.id ? store.f[v.id] : mine(v.level); if (m && rows.length >= 90) list += rowHtml(Object.assign({ name: store.lb.name, me: true }, m), v); }
+  const f = v.id && store.f[v.id], r = v.win ? rec(v.id) : null;
+  const head = v.win ? `<h3>Fastest times</h3>${me ? `<p class="lbm">You're <b>${me.n === 1 ? 'the fastest' : nth(me.n)}</b> on this case${f && r && r.t !== f.t ? `. Your first time, ${clockText(f.t)}, is the one that counts` : ''}.</p>` : ''}` : '';
+  box.innerHTML = `${head}${list ? `<ol class="lb">${list}</ol>` : `<p class="lbm">${v.id ? 'Nobody has a time on this case yet.' : `Nobody is on the ${LEVELS[v.level].toLowerCase()} board yet.`}</p>`}${late}${v.win ? '' : joined ? `<p class="lbm">You're on the leaderboard as <b>${esc(store.lb.name)}</b>. <button class="ln" data-do="lbname">Change name</button></p>` : joinForm(v)}`;
+}
+function leaderboard(l) { dialog(`<h2>Leaderboard</h2><div class="tabs" role="tablist" aria-label="Difficulty">${LEVELS.map((t, i) => `<button role="tab" aria-selected="${i === l}" data-lbl="${i}"><b>${t}</b></button>`).join('')}</div><p class="lbm">Most cases solved, then the fastest average.</p><div id="lbx" aria-live="polite"></div><div class="row"><button data-close>Close</button></div>`, 'board'); showBoard({ level: l }); }
+function caseTimes(id) { dialog(`<h2>Fastest times</h2><p>${titleOf(CASES[id - 1])}, no. ${id}</p><div id="lbx" aria-live="polite"></div><div class="row"><button data-close>Close</button></div>`, 'board'); showBoard({ id }); }
+async function joinBoard(form) {
+  const name = cleanName($('#lbn').value), err = $('.err', form), b = $('.go', form), v = lbView; if (!name) { err.textContent = 'Type a nickname first.'; $('#lbn').focus(); return; }
+  err.textContent = ''; b.disabled = true;
+  try { await signIn(); await put('names/' + store.lb.uid, name); save(st => { st.lb.name = name; }); namesMap = null; if (form.isConnected) showBoard(Object.assign({}, v, { edit: false })); else sendTimes(); }
+  catch (e) { b.disabled = false; err.textContent = e.status === 401 || e.status === 403 ? "That nickname wasn't accepted. Try another." : "The leaderboard can't be reached right now. Check your connection and try again."; }
+}
+async function leaveBoard() {
+  const v = lbView, err = $('#lbj .err'); try { await put('names/' + store.lb.uid, null); save(st => { st.lb.name = ''; }); namesMap = null; toast('You are off the leaderboard. Join again any time to bring your times back.'); showBoard(Object.assign({}, v, { edit: false })); } catch (e) { if (err) err.textContent = "The leaderboard can't be reached right now. Check your connection and try again."; }
 }
 
 /* ---------- the list of cases ---------- */
@@ -2617,17 +2714,19 @@ function boot() {
   document.addEventListener('click', e => {
     const t = e.target.closest('button, a, .who'); if (e.target === $('#dlg')) { closeDlg(); return; } if (!t) return; const d = t.dataset;
     if (d.p !== undefined && t.classList.contains('who')) { if (!S.done) { S.sel = +d.p; paint(); } } else if (d.mode) { S.mode = d.mode; paint(); } else if (t.id === 'undo') undo(); else if (t.id === 'hintb') askHint(); else if (d.h) hintAct(d.h); else if (t.id === 'pause') pause(!S.paused); else if (t.id === 'resumeb') pause(false); else if (t.id === 'skip') skip(); else if (t.id === 'more') caseMenu(); else if (t.id === 'hm') homeMenu();
-    else if (d.lv !== undefined) { save(st => { st.lv = +d.lv; }); renderHome(); } else if (d.f) { filter = d.f; renderHome(); } else if (t.id === 'rand') location.hash = '#' + randomCase();
+    else if (d.lbl !== undefined) leaderboard(+d.lbl); else if (t.id === 'lbb') leaderboard(store.lv || 0); else if (d.lv !== undefined) { save(st => { st.lv = +d.lv; }); renderHome(); } else if (d.f) { filter = d.f; renderHome(); } else if (t.id === 'rand') location.hash = '#' + randomCase();
     else if (d.acc !== undefined) judge(+d.acc); else if (d.close !== undefined) closeDlg();
-    else if (d.do) ({ accuse, reveal: () => reveal(false), share: shareCase, sharecase: shareCase, howto: () => howTo(false), settings, backup, bkcopy: () => copy($('#bk').value, 'Code copied.'), bkload: loadBackup, random: () => { closeDlg(); location.hash = '#' + randomCase(); }, sharegame: () => share('200 murder mystery logic puzzles. Place everyone, then name the murderer:', home()),
+    else if (d.do) ({ accuse, lb: () => leaderboard(store.lv || 0), lbcase: () => caseTimes(cs.id), lbname: () => showBoard(Object.assign({}, lbView, { edit: true })), lbback: () => showBoard(Object.assign({}, lbView, { edit: false })), lbleave: leaveBoard, reveal: () => reveal(false), share: shareCase, sharecase: shareCase, howto: () => howTo(false), settings, backup, bkcopy: () => copy($('#bk').value, 'Code copied.'), bkload: loadBackup, random: () => { closeDlg(); location.hash = '#' + randomCase(); }, sharegame: () => share('200 murder mystery logic puzzles. Place everyone, then name the murderer:', home()),
       check: () => { closeDlg(); const w = S.pos.map((x, p) => x >= 0 && x !== cs.sol[p] ? p : -1).filter(p => p >= 0); S.h++; saveCase(); if (!placedCount({ p: S.pos })) toast('Nobody is on the plan yet.'); else if (!w.length) toast(`${S.pos.every(x => x >= 0) ? 'Everyone is' : 'Everyone placed so far is'} in the right spot.`); else { hint = { kind: 'wrong', wrong: w, steps: [], i: 0 }; showHint(); } },
       showbad: () => { closeDlg(); S.miss = brokenStatements(); S.h++; saveCase(); paint(); const f = $('.miss'); if (f) f.scrollIntoView({ block: 'nearest' }); toast('Outlined in red until your next move.'); },
-      restart: () => dialog('<h2>Start over?</h2><p>This clears the plan, your marks and the clock for this case.' + (S.done ? ' It will count as unsolved again.' : '') + '</p><div class="row"><button data-close>Keep it</button><button class="go" data-do="restart2">Start over</button></div>'), restart2: () => { closeDlg(); const id = S.id; save(st => { delete st.c[id]; }); S = null; showCase(id); } })[d.do]();
+      restart: () => dialog('<h2>Start over?</h2><p>' + (S.done ? 'This clears the plan and starts a new clock. The case will count as unsolved again.' + (lbOn ? ' Your first time is the one that stays on the leaderboard.' : '') : 'This clears the plan and your marks. The clock and hint count carry on.') + '</p><div class="row"><button data-close>Keep it</button><button class="go" data-do="restart2">Start over</button></div>'), restart2: () => { closeDlg(); const id = S.id, r = S.done ? null : { p: [], x: [], n: {}, t: Math.round(S.t), h: S.h, at: Date.now() }; save(st => { if (r) st.c[id] = r; else delete st.c[id]; }); S = null; showCase(id); } })[d.do]();
   });
   $('#dlg').addEventListener('change', e => { const t = e.target; if (t.name === 'th') { save(st => { st.set.theme = t.value; }); applyTheme(); } else if (t.dataset.set) { save(st => { st.set[t.dataset.set] = t.checked; }); if (S) { paint(); clockTick(); } } });
   addEventListener('hashchange', route); addEventListener('resize', fit); addEventListener('orientationchange', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) saveCase(); }); addEventListener('pagehide', saveCase);
   addEventListener('storage', e => { if (e.key === KEY) { store = readStore(); applyTheme(); if (!$('#home').hidden) renderHome(); } });
-  $('#dlg').addEventListener('close', coverCase); route(); booting = false;
+  $('#dlg').addEventListener('close', coverCase); $('#dlg').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'lbj') joinBoard(e.target); });
+  $('#lbb').hidden = !lbOn; $('#lbb').innerHTML = UI.cup + '<span>Leaderboard</span>'; if (Object.keys(store.c).some(i => store.c[i].d && !store.f[i])) save(st => { for (const i in st.c) if (st.c[i].d && !st.f[i]) st.f[i] = { t: st.c[i].t || 0, h: st.c[i].h || 0 }; });
+  route(); booting = false; addEventListener('online', sendTimes); sendTimes();
 }
 const ready = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('800 20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya Sans"'), document.fonts.load('800 20px Sansita')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 ready.then(boot, boot);
