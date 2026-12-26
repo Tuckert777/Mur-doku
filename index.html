@@ -72,7 +72,14 @@ a{color:inherit}
 .head .hd{flex:1;min-width:0}
 .head .t{font:800 20px/1.08 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .head .s{font-size:14.5px;line-height:1.15;display:flex}.head .s #cn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#clock{font-variant-numeric:lining-nums tabular-nums;font-weight:800;margin-left:7px}
+.head .t.long{font-size:16px;line-height:1.02;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#pause{border:0;background:none;color:inherit;border-radius:6px;min-width:46px;min-height:46px;padding:2px 3px;display:grid;justify-items:center;align-content:center;flex:none}#pause[hidden]{display:none}#pause .ui{display:block;width:25px;height:25px}#pause:disabled{opacity:1;cursor:default}#pause:disabled span{display:none}
+#clock,#ptime{font-variant-numeric:lining-nums tabular-nums;font-weight:800}#clock{font-size:14px;line-height:1}
+#case.covered>.stage,#case.covered>#people,#case.covered>#finish,#case.covered>.tools{display:none}
+#case.stopped #skip,#case.stopped #more{visibility:hidden}
+#cover{grid-row:2/-1;grid-column:1/-1;background:var(--c1);color:var(--c2);display:grid;justify-items:center;align-content:center;gap:10px;padding:20px 28px calc(20px + env(safe-area-inset-bottom));text-align:center}#cover[hidden]{display:none}
+#cover h2{font-size:46px;line-height:1}#cover p{margin:0;max-width:19em}#ptime{font-size:28px;line-height:1.1}
+#resumeb{margin-top:14px;min-width:220px;min-height:54px;border:0;border-radius:6px;background:var(--c2);color:var(--c1);font:800 21px/1.1 var(--disp)}
 #skip{border:2px solid currentColor;background:none;border-radius:6px;padding:6px 12px;font-weight:800;min-height:40px}
 .stage{padding:4px 4px 0;text-align:center;min-width:0}
 #board{display:block;margin:0 auto;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:visible}
@@ -166,7 +173,7 @@ textarea{width:100%;border:2px solid var(--text);border-radius:6px;background:tr
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="fx"></defs></svg>
 <main id="home" hidden>
-  <header class="mast"><div><h1>Nobody Move</h1><p id="tally"></p></div><button class="sq" id="hm" aria-label="Menu"></button></header>
+  <header class="mast"><div><h1>Nobody Move</h1><p id="tally"></p><p id="ver">Version 1B</p></div><button class="sq" id="hm" aria-label="Menu"></button></header>
   <p id="tip" hidden>On an iPhone or iPad? Add this page to your Home Screen before you start. Safari can erase progress for sites you haven't opened in a week.</p>
   <div id="resume"></div>
   <div class="tabs" id="tabs" role="tablist" aria-label="Difficulty"></div>
@@ -175,7 +182,8 @@ textarea{width:100%;border:2px solid var(--text);border-radius:6px;background:tr
   <p id="none" hidden></p>
 </main>
 <main id="case" hidden>
-  <header class="head"><a class="sq back" href="#" aria-label="All cases"></a><div class="hd"><span class="t" id="ct"></span><span class="s"><span id="cn"></span><span id="clock"></span></span></div><button id="skip">Skip</button><button class="sq" id="more" aria-label="Case menu"></button></header>
+  <header class="head"><a class="sq back" href="#" aria-label="All cases"></a><div class="hd"><span class="t" id="ct"></span><span class="s"><span id="cn"></span></span></div><button id="pause"><span></span><b id="clock"></b></button><button id="skip">Skip</button><button class="sq" id="more" aria-label="Case menu"></button></header>
+  <section id="cover" hidden><h2>Paused</h2><p id="ptime"></p><p>The plan and statements are hidden while the clock is stopped.</p><button id="resumeb">Resume</button></section>
   <div class="stage"><svg id="board" tabindex="0" role="application"><g id="plan"></g><g id="live"></g></svg><p id="where" aria-live="polite"></p></div>
   <div id="people"></div>
   <div id="finish" hidden></div>
@@ -2272,18 +2280,18 @@ function token(p, letter, x, y, r, cls, dead) {
 }
 
 /* ---------- the open case ---------- */
-let cs = null, S = null, tick = 0, cursor = -1, press = null, hint = null;
+let booting = true, cs = null, S = null, tick = 0, cursor = -1, press = null, hint = null;
 const roomy = i => S && cs.L.isOpen(i);
 function load(id) {
   cs = unpack(id); const r = rec(id), P = Array.isArray(r.p) && r.p.length === cs.N ? r.p.map(x => (x >= 0 && x < cs.n && cs.L.isOpen(x) ? x : -1)) : new Array(cs.N).fill(-1);
-  S = { id, pos: P, x: new Uint8Array(cs.n), notes: new Uint16Array(cs.n), t: r.t || 0, h: r.h || 0, done: !!r.d, sel: 0, mode: 'place', undo: [], best: r.t };
+  S = { id, pos: P, x: new Uint8Array(cs.n), notes: new Uint16Array(cs.n), t: r.t || 0, h: r.h || 0, done: !!r.d, sel: 0, mode: 'place', undo: [], best: r.t, paused: booting && !r.d && !!r.z };
   (r.x || []).forEach(i => { if (i < cs.n) S.x[i] = 1; }); for (const i in r.n || {}) if (+i < cs.n) S.notes[+i] = r.n[i];
   if (S.done) S.pos = cs.sol.slice(); const k = S.pos.findIndex(x => x < 0); S.sel = k < 0 ? 0 : k; hint = null; cursor = -1; press = null;
 }
-function saveCase() {
+function saveCase() { // time spent reading the statements is kept too, even with nobody placed
   if (!S || S.done) return; const n = {}; S.notes.forEach((v, i) => { if (v) n[i] = v; });
-  const r = { p: S.pos, x: [...S.x].flatMap((v, i) => v ? [i] : []), n, t: Math.round(S.t), h: S.h, at: Date.now() };
-  save(st => { const old = st.c[S.id] || {}; if (old.d) return; if (!started(r) && !r.h && !old.s) { delete st.c[S.id]; return; } if (old.s && !started(r)) r.s = 1; st.c[S.id] = r; st.last = S.id; });
+  const r = { p: S.pos, x: [...S.x].flatMap((v, i) => v ? [i] : []), n, t: Math.round(S.t), h: S.h, at: Date.now() }; if (S.paused) r.z = 1;
+  save(st => { const old = st.c[S.id] || {}; if (old.d) return; if (!started(r) && !r.h && !old.s && r.t < 5) { delete st.c[S.id]; return; } if (old.s && !started(r)) r.s = 1; st.c[S.id] = r; st.last = S.id; });
 }
 const snap = () => JSON.stringify([S.pos, [...S.x], [...S.notes]]);
 function change(fn) { const before = snap(); fn(); if (snap() === before) return false; S.miss = null; S.undo.push(before); if (S.undo.length > 300) S.undo.shift(); clearHint(true); paint(); saveCase(); return true; }
@@ -2303,6 +2311,7 @@ function tapCell(i) {
     if (!roomy(i) || who >= 0) return; if (change(() => { if (S.x[i]) { S.x[i] = 0; S.notes[i] |= 1 << p; } else S.notes[i] ^= 1 << p; })) buzz();
   }
 }
+const an = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 /* everything on the plan that changes while playing */
@@ -2342,7 +2351,7 @@ function summary() { const a = cs.R - cs.N, b = cs.C - cs.N, w = (k, s) => `${Te
 function castList() {
   const usesTraits = cs.clues.flat().concat(cs.notes).some(a => a[0] === 'tr' || a[0] === 'Mt'), T = { h: 'hat', g: 'glasses' };
   const row = (p, i) => { const v = i === cs.V, tags = usesTraits && p.t ? ` <span class="tag">${[...p.t].map(k => T[k]).join(', ')}</span>` : '';
-    const say = v ? `<b>The victim.</b> ${Text.PRO[p.g][0]} was in a ${cs.th.noun} with exactly one other person: <b>the murderer</b>.` : bold(cs.say.say(cs.clues[i], i));
+    const say = v ? `<b>The victim.</b> ${Text.PRO[p.g][0]} was in ${an(cs.th.noun)} with exactly one other person: <b>the murderer</b>.` : bold(cs.say.say(cs.clues[i], i));
     return `<li><button class="who${v ? ' vic' : ''}" data-p="${i}" aria-pressed="false"><span class="pic" style="background:${v ? '#E9A79B' : p.disc}">${face(p, v)}</span><span class="tx"><span class="nm"><b>${p.name}</b> <i>${p.role}</i>${tags}</span><span class="sy">${say}</span></span><span class="at"></span></button></li>`; };
   const notes = cs.notes.length ? `<li class="extra"><span class="lens">${UI.lens}</span><div>${cs.notes.map(z => `<p>${bold(cs.say.note(z))}</p>`).join('')}</div></li>` : '';
   const kinds = cs.keys.map((k, t) => ({ k, o: cs.L.types[t].o })), keyRow = (t, a) => a.length ? `<h3>${t}</h3><ul>${a.map(({ k }) => { const s = OBJ[k].s[0].split('x'), it = cs.items.find(z => z.k === k), w = it.w, h = it.h, m = Math.max(w, h); return `<li><svg viewBox="${(w - m) * 20} ${(h - m) * 20} ${m * 40} ${m * 40}" class="art" aria-hidden="true">${Art.icon(k, w, h)}</svg>${OBJ[k].a.replace(/^an? /, '')}</li>`; }).join('')}</ul>` : '';
@@ -2359,6 +2368,7 @@ function glossary() { // only the terms this case uses
   out.push('<b>North</b> is up. The victim counts as a person in every statement.'); return out.map(t => `<p>${t}</p>`).join('');
 }
 const UI = {
+  pause: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 6V18M15.5 6V18" stroke-width="3.6"/></svg>', play: '<svg viewBox="0 0 24 24" class="ui"><path d="M8.5 5.5V18.5L18.5 12Z" fill="currentColor"/></svg>',
   back: '<svg viewBox="0 0 24 24" class="ui"><path d="M15 5L8 12L15 19"/></svg>', dots: '<svg viewBox="0 0 24 24" class="ui"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
   place: '<svg viewBox="0 0 24 24" class="ui"><path d="M12 3.5A4.2 4.2 0 0 1 14.6 11L17.4 18H6.6L9.4 11A4.2 4.2 0 0 1 12 3.5ZM5 21H19"/></svg>', x: '<svg viewBox="0 0 24 24" class="ui"><path d="M6 6L18 18M18 6L6 18"/></svg>',
   note: '<svg viewBox="0 0 24 24" class="ui"><path d="M4.5 19.5L5.6 15L15.8 4.8C16.8 3.8 20.2 7.2 19.2 8.2L9 18.4ZM14 6.6L17.4 10"/></svg>', undo: '<svg viewBox="0 0 24 24" class="ui"><path d="M9 5L4 10L9 15M4.6 10H14.5A5 5 0 0 1 14.5 20H9"/></svg>',
@@ -2371,15 +2381,30 @@ function showCase(id) {
   $('#board').setAttribute('viewBox', `${-ML} ${-MT} ${C * U + ML + ME} ${R * U + MT + ME}`); $('#board').style.aspectRatio = `${C * U + ML + ME} / ${R * U + MT + ME}`;
   $('#plan').innerHTML = planArt(cs); $('#people').innerHTML = `<div id="hint" hidden></div><p class="blurb">${fillPeople(cs.blurb, cs.people[cs.V], cs.people[cs.killer])}</p>` + castList(); $('#people').scrollTop = 0;
   $('#board').setAttribute('aria-label', `Plan of the ${cs.th.place.toLowerCase()}, ${R} rows by ${C} columns. Arrow keys move, Enter places, X rules a square out.`);
-  show('case'); fit(); where(); paint(); clockTick(true); document.title = `${cs.title} (case ${id}) | Nobody Move`; setBar(ink[0]);
+  peopleY = 0; show('case'); fitTitle(); coverCase(); fit(); where(); paint(); clockTick(); document.title = `${cs.title} (case ${id}) | Nobody Move`; setBar(ink[0]);
   save(st => { st.last = id; }); if (!store.seen) { save(st => { st.seen = 1; }); howTo(true); }
 }
+function fitTitle() { const t = $('#ct'); t.classList.remove('long'); if (t.scrollWidth > t.clientWidth) t.classList.add('long'); } // long names go on two lines
 function fit() { // biggest plan that still leaves room for the statements
-  if ($('#case').hidden || !cs) return; const wide = sideBySide.matches, st = $('.stage'), ar = (cs.C * U + ML + ME) / (cs.R * U + MT + ME), w = st.clientWidth - (wide ? 32 : 8);
+  if ($('#case').hidden || !cs) return; fitTitle(); if (covered()) return; const wide = sideBySide.matches, st = $('.stage'), ar = (cs.C * U + ML + ME) / (cs.R * U + MT + ME), w = st.clientWidth - (wide ? 32 : 8);
   const h = wide ? innerHeight - (innerHeight < 560 ? 136 : 168) : Math.max(250, Math.min(innerHeight * (innerHeight < 700 ? .5 : .54), innerHeight - 330)); const bw = Math.min(w, h * ar, wide ? 900 : 640); $('#board').style.width = Math.floor(bw) + 'px';
 }
-function clockTick(now) { const e = $('#clock'); if (!S) return; e.hidden = !store.set.clock; e.textContent = clockText(S.t); }
-setInterval(() => { if (!S || S.done || $('#case').hidden || document.hidden || $('dialog[open]')) return; S.t++; clockTick(); if (++tick % 15 === 0 && S.pos.some(x => x >= 0)) saveCase(); }, 1000);
+/* ---------- the clock ----------
+   It stops only while the case is out of sight, so stopping it never buys thinking time: paused, reading the rules, or in another app. */
+const covered = () => !!S && !S.done && (S.paused || ($('#dlg').open && $('#dlg').classList.contains('how')));
+function clockTick() {
+  if (!S) return; const b = $('#pause'), t = clockText(S.t); $('#clock').hidden = !store.set.clock; $('#clock').textContent = t; $('#ptime').textContent = t; $('#ptime').hidden = !store.set.clock;
+  b.disabled = S.done; b.hidden = S.done && !store.set.clock; const k = S.paused ? 'play' : 'pause'; if (b.dataset.icon !== k) { b.dataset.icon = k; $('span', b).innerHTML = UI[k]; } b.setAttribute('aria-label', S.done ? `Solved in ${t}` : S.paused ? 'Resume' : 'Pause'); b.title = S.done ? '' : S.paused ? 'Resume' : 'Pause';
+}
+let peopleY = 0;
+function coverCase() { // take the plan and statements off the screen, or put them back
+  const el = $('#case'), on = covered(), was = el.classList.contains('covered'); el.classList.toggle('stopped', !!S && S.paused); if (on === was) return;
+  if (on) { peopleY = $('#people').scrollTop; press = null; } el.classList.toggle('covered', on); $('#cover').hidden = !on; if (!on && S) { fit(); $('#people').scrollTop = peopleY; paint(); }
+}
+function pause(on) {
+  if (!S || S.done || S.paused === on) return; S.paused = on; $('#toast').classList.remove('up'); coverCase(); clockTick(); saveCase(); (on ? $('#resumeb') : $('#pause')).focus({ preventScroll: true });
+}
+setInterval(() => { if (!S || S.done || $('#case').hidden || document.hidden || covered()) return; S.t++; clockTick(); if (++tick % 15 === 0) saveCase(); }, 1000);
 
 /* ---------- pointer and keys on the plan ---------- */
 function cellAt(e) { const b = $('#board'), m = b.getScreenCTM(); if (!m) return -1; const x = (e.clientX - m.e) / m.a, y = (e.clientY - m.f) / m.d, c = Math.floor(x / U), r = Math.floor(y / U); if (c < 0 || r < 0 || c >= cs.C || r >= cs.R) return -1; const i = r * cs.C + c; return cs.L.room[i] < 0 ? -1 : i; }
@@ -2399,7 +2424,7 @@ function initBoard() {
   });
   const root = document.documentElement.classList; document.addEventListener('keydown', () => root.add('kb'), true); document.addEventListener('pointerdown', () => root.remove('kb'), true); // show the plan's focus ring for keyboards only
   document.addEventListener('keydown', e => {
-    if ($('#case').hidden || $('dialog[open]') || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; } if (e.ctrlKey || S.done) return;
+    if ($('#case').hidden || covered() || $('dialog[open]') || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; } if (e.ctrlKey || S.done) return;
     if (document.activeElement === b && cursor >= 0) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const m = S.mode; if (m === 'x') { if (roomy(cursor) && !S.pos.includes(cursor)) change(() => { S.x[cursor] ^= 1; }); } else tapCell(cursor); return; } if (e.key === 'Delete' || e.key === 'Backspace') { const p = S.pos.indexOf(cursor); change(() => { if (p >= 0) S.pos[p] = -1; else { S.x[cursor] = 0; S.notes[cursor] = 0; } }); return; } }
     const p = cs.people.findIndex(q => q.name[0].toLowerCase() === k); if (k.length === 1 && p >= 0 && !(k === 'x' && cursor >= 0)) { S.sel = p; paint(); $(`.who[data-p="${p}"]`).scrollIntoView({ block: 'nearest' }); } else if (k === 'x' && cursor >= 0 && roomy(cursor) && !S.pos.includes(cursor)) change(() => { S.x[cursor] ^= 1; });
   });
@@ -2490,7 +2515,7 @@ function judge(i) {
   const right = S.pos.every((x, p) => x === cs.sol[p]);
   if (right && i === cs.killer) { finish(); return; }
   if (right) { dialog(`<h2>Not ${cs.people[i].name}</h2><p>Everyone is in the right place, though. Find ${cs.people[cs.V].name} on the plan and see who shares ${Text.PRO[cs.people[cs.V].g][3]} ${cs.th.noun}.</p><div class="row"><button data-close class="go">Look again</button></div>`); return; }
-  const bad = brokenStatements(); dialog(`<h2>That doesn't fit the evidence</h2><p>${bad.length ? `${cap(Text.NUM[bad.length] || String(bad.length))} ${bad.length === 1 ? 'statement does' : 'statements do'} not match your plan.` : `${cs.people[cs.V].name} has to be in a ${cs.th.noun} with exactly one other person.`}</p><div class="row"><button data-close>Keep working</button>${bad.length ? '<button class="go" data-do="showbad">Show me which</button>' : ''}</div>`);
+  const bad = brokenStatements(); dialog(`<h2>That doesn't fit the evidence</h2><p>${bad.length ? `${cap(Text.NUM[bad.length] || String(bad.length))} ${bad.length === 1 ? 'statement does' : 'statements do'} not match your plan.` : `${cs.people[cs.V].name} has to be in ${an(cs.th.noun)} with exactly one other person.`}</p><div class="row"><button data-close>Keep working</button>${bad.length ? '<button class="go" data-do="showbad">Show me which</button>' : ''}</div>`);
 }
 function brokenStatements() {
   const out = [], V = cs.V, holds = (a, p) => Engine.holds(cs.ctx, a, p, S.pos); let k = 0; for (let p = 0; p < V; p++) if (cs.L.room[S.pos[p]] === cs.L.room[S.pos[V]]) k++;
@@ -2498,7 +2523,7 @@ function brokenStatements() {
 }
 function finish() {
   S.done = true; S.pos = cs.sol.slice(); hint = null; $('#hint').hidden = true;
-  save(st => { st.c[S.id] = { d: 1, t: Math.round(S.t), h: S.h, at: Date.now() }; st.last = 0; }); paint(); reveal(true);
+  save(st => { st.c[S.id] = { d: 1, t: Math.round(S.t), h: S.h, at: Date.now() }; st.last = 0; }); paint(); clockTick(); reveal(true);
 }
 function ending() { const v = cs.people[cs.V], m = cs.people[cs.killer]; return [`It was <b>${m.name}</b>, the ${m.role}, ${bold(Text.roomAt(cs.rooms[cs.L.room[cs.sol[cs.killer]]]))}, with ${cs.arm}.`, fillPeople(MOTIVES[cs.q.y], v, m)]; }
 function reveal(fresh) {
@@ -2519,8 +2544,8 @@ const home = () => location.href.split('#')[0];
 function shareCase() { const r = rec(cs.id), l = LEVELS[cs.level].toLowerCase(); share(S.done ? `I closed "${cs.title}" (no. ${cs.id}, ${l}) in ${clockText(r.t || S.t)} with ${r.h ? r.h + ' hint' + (r.h > 1 ? 's' : '') : 'no hints'}. Your turn:` : `Can you work out who did it in "${cs.title}" (no. ${cs.id}, ${l})?`, home() + '#' + cs.id); }
 
 /* ---------- dialogs ---------- */
-function dialog(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<div class="in">${html}</div>`; if (cs) { const k = Art.INKS[cs.th.pal]; d.style.cssText = `--cc1:${k[0]};--cc2:${k[1]};--a:${k[3]};--b:${k[4]}`; } if (!d.open) d.showModal(); d.scrollTop = 0; }
-const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); };
+function dialog(html, cls = '') { const d = $('#dlg'); d.className = cls; d.innerHTML = `<div class="in">${html}</div>`; if (cs) { const k = Art.INKS[cs.th.pal]; d.style.cssText = `--cc1:${k[0]};--cc2:${k[1]};--a:${k[3]};--b:${k[4]}`; } if (!d.open) d.showModal(); d.scrollTop = 0; coverCase(); }
+const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); coverCase(); };
 let toastT; function toast(t) { const e = $('#toast'); (document.querySelector('dialog[open]') || document.body).append(e); e.textContent = t; e.style.bottom = $('#case').hidden || $('#finish').hidden ? '' : 'calc(158px + env(safe-area-inset-bottom))'; e.classList.add('up'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('up'), 3200); }
 function caseMenu() { dialog(`<h2>${cs.title}</h2><div class="menu"><button data-do="check" ${S.done ? 'disabled' : ''}>Check my work<small>Counts as a hint</small></button><button data-do="restart">Start this case over</button><button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="sharecase">Share this case</button><button data-do="random">Open a random case</button></div><div class="row"><button data-close>Close</button></div>`); }
 function homeMenu() { dialog(`<h2>Nobody Move</h2><div class="menu"><button data-do="howto">How to play</button><button data-do="settings">Settings</button><button data-do="backup">Back up or move progress</button><button data-do="sharegame">Share the game</button></div><div class="row"><button data-close>Close</button></div>`); }
@@ -2543,7 +2568,7 @@ function howTo(first) {
 <li>${mini([' t  ', '    '], { split: 3, ok: [[0, 0], [0, 2], [1, 1]] })}<p><b>Beside</b> means touching on a side, in the same room. Corners don't count and walls get in the way.</p></li>
 <li>${mini(['    ', '    '], { split: 2, p: { B: [0, 0], V: [1, 1, 1], S: [0, 3] } })}<p><b>Find the murderer.</b> The victim was in a room with exactly one other person. Whoever that is did it.</p></li></ol>
 <p>Every statement is true, even the one about the murderer. "Further north" means any row higher up, not just straight above. Each case has one solution, and you never have to guess.</p>
-<p><b>Controls.</b> Pick a person, then tap a square. Keep your finger down and slide to adjust. <b>Rule out</b> marks squares with an X, and you can drag across several. <b>Note</b> adds the selected person's initial as a maybe.</p><div class="row"><button data-close class="go">${first ? 'Start' : 'Got it'}</button></div>`, 'how');
+<p><b>Controls.</b> Pick a person, then tap a square. Keep your finger down and slide to adjust. <b>Rule out</b> marks squares with an X, and you can drag across several. <b>Note</b> adds the selected person's initial as a maybe. <b>Pause</b>, at the top, stops the clock and hides the case.</p><div class="row"><button data-close class="go">${first ? 'Start' : 'Got it'}</button></div>`, 'how');
 }
 function backup() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify({ c: store.c })))); dialog(`<h2>Back up or move progress</h2><p>Progress is saved in this browser only. Copy this code to keep a backup, or paste one from another device.${appleTouch && !onHomeScreen ? ' Safari can erase progress for sites you have not opened in a week, so keep a copy or play from your Home Screen.' : ''}</p><textarea id="bk" rows="5" spellcheck="false" aria-label="Progress code">${code}</textarea><div class="row"><button data-do="bkcopy" class="go">Copy code</button><button data-do="bkload">Load the code above</button><button data-close>Close</button></div>`);
@@ -2578,8 +2603,8 @@ function show(id) { $('#home').hidden = id !== 'home'; $('#case').hidden = id !=
 let listY = 0;
 function route() {
   closeDlg(); const m = /^#(\d+)$/.exec(location.hash), id = m ? +m[1] : 0;
-  if (id >= 1 && id <= TOTAL) { if (!$('#home').hidden) listY = scrollY; if (S && !S.done) saveCase(); showCase(id); save(st => { st.lv = CASES[id - 1].l; }); scrollTo(0, 0); return; }
-  if (S && !S.done) saveCase(); S = null; cs = null; hint = null; press = null; show('home'); renderHome(); document.title = 'Nobody Move: 200 murder mystery logic puzzles'; applyTheme(); scrollTo(0, listY);
+  if (id >= 1 && id <= TOTAL) { if (!$('#home').hidden) listY = scrollY; if (S && !S.done) { S.paused = false; saveCase(); } showCase(id); save(st => { st.lv = CASES[id - 1].l; }); scrollTo(0, 0); return; }
+  if (S && !S.done) { S.paused = false; saveCase(); } S = null; cs = null; coverCase(); hint = null; press = null; show('home'); renderHome(); document.title = 'Nobody Move: 200 murder mystery logic puzzles'; applyTheme(); scrollTo(0, listY);
 }
 const dark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() { const t = store.set.theme, d = t === 'dark' || (t === 'auto' && dark.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; if (!cs) setBar(d ? '#12302F' : '#A9D6CB'); }
@@ -2591,7 +2616,7 @@ function boot() {
   $('.back').innerHTML = UI.back; $('#more').innerHTML = UI.dots; $('#hm').innerHTML = UI.dots; $('#rand').innerHTML = UI.dice;
   document.addEventListener('click', e => {
     const t = e.target.closest('button, a, .who'); if (e.target === $('#dlg')) { closeDlg(); return; } if (!t) return; const d = t.dataset;
-    if (d.p !== undefined && t.classList.contains('who')) { if (!S.done) { S.sel = +d.p; paint(); } } else if (d.mode) { S.mode = d.mode; paint(); } else if (t.id === 'undo') undo(); else if (t.id === 'hintb') askHint(); else if (d.h) hintAct(d.h); else if (t.id === 'skip') skip(); else if (t.id === 'more') caseMenu(); else if (t.id === 'hm') homeMenu();
+    if (d.p !== undefined && t.classList.contains('who')) { if (!S.done) { S.sel = +d.p; paint(); } } else if (d.mode) { S.mode = d.mode; paint(); } else if (t.id === 'undo') undo(); else if (t.id === 'hintb') askHint(); else if (d.h) hintAct(d.h); else if (t.id === 'pause') pause(!S.paused); else if (t.id === 'resumeb') pause(false); else if (t.id === 'skip') skip(); else if (t.id === 'more') caseMenu(); else if (t.id === 'hm') homeMenu();
     else if (d.lv !== undefined) { save(st => { st.lv = +d.lv; }); renderHome(); } else if (d.f) { filter = d.f; renderHome(); } else if (t.id === 'rand') location.hash = '#' + randomCase();
     else if (d.acc !== undefined) judge(+d.acc); else if (d.close !== undefined) closeDlg();
     else if (d.do) ({ accuse, reveal: () => reveal(false), share: shareCase, sharecase: shareCase, howto: () => howTo(false), settings, backup, bkcopy: () => copy($('#bk').value, 'Code copied.'), bkload: loadBackup, random: () => { closeDlg(); location.hash = '#' + randomCase(); }, sharegame: () => share('200 murder mystery logic puzzles. Place everyone, then name the murderer:', home()),
@@ -2602,7 +2627,7 @@ function boot() {
   $('#dlg').addEventListener('change', e => { const t = e.target; if (t.name === 'th') { save(st => { st.set.theme = t.value; }); applyTheme(); } else if (t.dataset.set) { save(st => { st.set[t.dataset.set] = t.checked; }); if (S) { paint(); clockTick(); } } });
   addEventListener('hashchange', route); addEventListener('resize', fit); addEventListener('orientationchange', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) saveCase(); }); addEventListener('pagehide', saveCase);
   addEventListener('storage', e => { if (e.key === KEY) { store = readStore(); applyTheme(); if (!$('#home').hidden) renderHome(); } });
-  route();
+  $('#dlg').addEventListener('close', coverCase); route(); booting = false;
 }
 const ready = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('800 20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya Sans"'), document.fonts.load('800 20px Sansita')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 ready.then(boot, boot);
